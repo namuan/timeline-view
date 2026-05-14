@@ -1,0 +1,1037 @@
+title: GitHub PR Timeline — 2026
+timezone: UTC
+description: Generated PR lifecycle data (seed=120, 60 PRs, 2026-01-01 / 2026-05-14)
+
+## PR #101: Integrate state management  #open
+2026-01-02: PR #101: Integrate state management
+  author: @diana
+  status: open
+  created: 2026-01-02
+   2026-01-02: PR #101 created #created
+    author: @diana
+   2026-01-02: First review submitted #review
+    reviewer: @grace
+    feedback_time: 0d
+   2026-01-02: Approved #approved
+    reviewer: @grace
+
+## PR #102: Remove test coverage for utils  #merged
+2026-01-05 / 2026-01-06: PR #102: Remove test coverage for utils
+  author: @alice
+  status: merged
+  created: 2026-01-05
+  merged: 2026-01-06
+  time_to_merge: 1d
+   2026-01-05: PR #102 created #created
+    author: @alice
+   2026-01-06: First review submitted #review
+    reviewer: @eve
+    feedback_time: 1d
+   2026-01-06: Approved #approved
+    reviewer: @eve
+   2026-01-06: Merged to main #merged
+    merged_by: @alice
+
+## PR #103: WIP: Refactor notification system  #open
+2026-01-05 / 2026-01-11: PR #103: WIP: Refactor notification system
+  author: @frank
+  status: open
+  created: 2026-01-05
+   2026-01-05: PR #103 created #created
+    author: @frank
+   2026-01-08: First review submitted #review
+    reviewer: @diana
+    feedback_time: 3d
+   2026-01-09: Changes requested #changes-requested
+    reviewer: @diana
+   2026-01-11: Re-review & approval #approved
+    reviewer: @diana
+    re_review_time: 2d
+
+## PR #104: Extract database queries in backend  #merged
+2026-01-12 / 2026-01-25: PR #104: Extract database queries in backend
+  author: @eve
+  status: merged
+  created: 2026-01-12
+  merged: 2026-01-25
+  time_to_merge: 13d
+   2026-01-12: PR #104 created #created
+    author: @eve
+   2026-01-19: First review submitted #review
+    reviewer: @grace
+    feedback_time: 7d
+   2026-01-20: Changes requested #changes-requested
+    reviewer: @grace
+   2026-01-25: Re-review & approval #approved
+    reviewer: @grace
+    re_review_time: 5d
+   2026-01-25: Merged to main #merged
+    merged_by: @eve
+
+## PR #105: Integrate session management (take 2)  #merged
+2026-01-15 / 2026-01-19: PR #105: Integrate session management (take 2)
+  author: @eve
+  status: merged
+  created: 2026-01-15
+  merged: 2026-01-19
+  time_to_merge: 4d
+   2026-01-15: PR #105 created #created
+    author: @eve
+   2026-01-17: First review submitted #review
+    reviewer: @henry
+    feedback_time: 2d
+   2026-01-17: Approved #approved
+    reviewer: @henry
+   2026-01-19: Merged to main #merged
+    merged_by: @eve
+
+## PR #106: Refactor mobile styling (v2)  #merged
+2026-01-15 / 2026-01-21: PR #106: Refactor mobile styling (v2)
+  author: @bob
+  status: merged
+  created: 2026-01-15
+  merged: 2026-01-21
+  time_to_merge: 6d
+   2026-01-15: PR #106 created #created
+    author: @bob
+   2026-01-19: First review submitted #review
+    reviewer: @eve
+    feedback_time: 4d
+   2026-01-19: Approved #approved
+    reviewer: @eve
+   2026-01-21: Merged to main #merged
+    merged_by: @bob
+
+## PR #107: Refactor OAuth integration  #closed
+2026-01-20 / 2026-01-21: PR #107: Refactor OAuth integration
+  author: @bob
+  status: closed (no merge)
+  created: 2026-01-20
+  closed: 2026-01-21
+   2026-01-20: PR #107 created #created
+    author: @bob
+   2026-01-20: First review submitted #review
+    reviewer: @diana
+    feedback_time: 0d
+   2026-01-20: Approved #approved
+    reviewer: @diana
+   2026-01-21: PR #107 closed without merge #closed
+    reason: abandoned
+
+## PR #108: Draft: Improve form validation  #merged
+2026-01-23 / 2026-01-29: PR #108: Draft: Improve form validation
+  author: @charlie
+  status: merged
+  created: 2026-01-23
+  merged: 2026-01-29
+  time_to_merge: 6d
+   2026-01-23: PR #108 created #created
+    author: @charlie
+   2026-01-24: First review submitted #review
+    reviewer: @eve
+    feedback_time: 1d
+   2026-01-24: Approved #approved
+    reviewer: @eve
+   2026-01-29: Merged to main #merged
+    merged_by: @charlie
+
+## PR #109: Optimize loading skeletons in frontend  #merged
+2026-01-28 / 2026-01-30: PR #109: Optimize loading skeletons in frontend
+  author: @frank
+  status: merged
+  created: 2026-01-28
+  merged: 2026-01-30
+  time_to_merge: 2d
+   2026-01-28: PR #109 created #created
+    author: @frank
+   2026-01-28: First review submitted #review
+    reviewer: @charlie
+    feedback_time: 0d
+   2026-01-29: Changes requested #changes-requested
+    reviewer: @charlie
+   2026-01-30: Re-review & approval #approved
+    reviewer: @charlie
+    re_review_time: 1d
+   2026-01-30: Merged to main #merged
+    merged_by: @frank
+
+## PR #110: Refactor search index rebuild  #open
+2026-01-28 / 2026-01-29: PR #110: Refactor search index rebuild
+  author: @grace
+  status: stale
+  created: 2026-01-28
+   2026-01-28: PR #110 created #created
+    author: @grace
+   2026-01-29: First review submitted #review
+    reviewer: @eve
+    feedback_time: 1d
+
+## PR #111: Integrate color contrast in dark mode in api  #merged
+2026-01-30 / 2026-02-01: PR #111: Integrate color contrast in dark mode in api
+  author: @diana
+  status: merged
+  created: 2026-01-30
+  merged: 2026-02-01
+  time_to_merge: 2d
+   2026-01-30: PR #111 created #created
+    author: @diana
+   2026-01-31: First review submitted #review
+    reviewer: @bob
+    feedback_time: 1d
+   2026-01-31: Approved #approved
+    reviewer: @bob
+   2026-02-01: Merged to main #merged
+    merged_by: @diana
+
+## PR #112: Refactor dev container setup in frontend  #open
+2026-02-02: PR #112: Refactor dev container setup in frontend
+  author: @charlie
+  status: open
+  created: 2026-02-02
+   2026-02-02: PR #112 created #created
+    author: @charlie
+   2026-02-02: First review submitted #review
+    reviewer: @eve
+    feedback_time: 0d
+   2026-02-02: Approved #approved
+    reviewer: @eve
+
+## PR #113: Optimize API documentation in shared  #merged
+2026-02-03 / 2026-02-10: PR #113: Optimize API documentation in shared
+  author: @eve
+  status: merged
+  created: 2026-02-03
+  merged: 2026-02-10
+  time_to_merge: 7d
+   2026-02-03: PR #113 created #created
+    author: @eve
+   2026-02-05: First review submitted #review
+    reviewer: @diana
+    feedback_time: 2d
+   2026-02-06: Changes requested #changes-requested
+    reviewer: @diana
+   2026-02-08: Re-review & approval #approved
+    reviewer: @diana
+    re_review_time: 2d
+   2026-02-10: Merged to main #merged
+    merged_by: @eve
+
+## PR #114: Improve search index rebuild (take 2)  #merged
+2026-02-04 / 2026-02-07: PR #114: Improve search index rebuild (take 2)
+  author: @diana
+  status: merged
+  created: 2026-02-04
+  merged: 2026-02-07
+  time_to_merge: 3d
+   2026-02-04: PR #114 created #created
+    author: @diana
+   2026-02-05: First review submitted #review
+    reviewer: @alice
+    feedback_time: 1d
+   2026-02-05: Approved #approved
+    reviewer: @alice
+   2026-02-07: Merged to main #merged
+    merged_by: @diana
+
+## PR #115: Migrate loading skeletons in shared  #merged
+2026-02-05 / 2026-02-18: PR #115: Migrate loading skeletons in shared
+  author: @henry
+  status: merged
+  created: 2026-02-05
+  merged: 2026-02-18
+  time_to_merge: 13d
+   2026-02-05: PR #115 created #created
+    author: @henry
+   2026-02-10: First review submitted #review
+    reviewer: @grace
+    feedback_time: 5d
+   2026-02-11: Changes requested #changes-requested
+    reviewer: @grace
+   2026-02-13: Re-review & approval #approved
+    reviewer: @grace
+    re_review_time: 2d
+   2026-02-18: Merged to main #merged
+    merged_by: @henry
+
+## PR #116: RFC: Fix sort order in dropdowns  #open
+2026-02-06 / 2026-02-07: PR #116: RFC: Fix sort order in dropdowns
+  author: @alice
+  status: open
+  created: 2026-02-06
+   2026-02-06: PR #116 created #created
+    author: @alice
+   2026-02-07: First review submitted #review
+    reviewer: @diana
+    feedback_time: 1d
+   2026-02-07: Approved #approved
+    reviewer: @diana
+
+## PR #117: Optimize login redirect bug in mobile  #closed
+2026-02-10 / 2026-02-16: PR #117: Optimize login redirect bug in mobile
+  author: @henry
+  status: closed (no merge)
+  created: 2026-02-10
+  closed: 2026-02-16
+   2026-02-10: PR #117 created #created
+    author: @henry
+   2026-02-15: First review submitted #review
+    reviewer: @diana
+    feedback_time: 5d
+   2026-02-15: Approved #approved
+    reviewer: @diana
+   2026-02-16: PR #117 closed without merge #closed
+    reason: abandoned
+
+## PR #118: Improve performance  #merged
+2026-02-11 / 2026-02-16: PR #118: Improve performance
+  author: @charlie
+  status: merged
+  created: 2026-02-11
+  merged: 2026-02-16
+  time_to_merge: 5d
+   2026-02-11: PR #118 created #created
+    author: @charlie
+   2026-02-12: First review submitted #review
+    reviewer: @grace
+    feedback_time: 1d
+   2026-02-13: Changes requested #changes-requested
+    reviewer: @grace
+   2026-02-13: Re-review & approval #approved
+    reviewer: @grace
+    re_review_time: 0d
+   2026-02-16: Merged to main #merged
+    merged_by: @charlie
+
+## PR #119: Migrate data export feature (redux)  #merged
+2026-02-12 / 2026-02-15: PR #119: Migrate data export feature (redux)
+  author: @frank
+  status: merged
+  created: 2026-02-12
+  merged: 2026-02-15
+  time_to_merge: 3d
+   2026-02-12: PR #119 created #created
+    author: @frank
+   2026-02-14: First review submitted #review
+    reviewer: @grace
+    feedback_time: 2d
+   2026-02-14: Approved #approved
+    reviewer: @grace
+   2026-02-15: Merged to main #merged
+    merged_by: @frank
+
+## PR #120: Integrate search functionality (take 2)  #merged
+2026-02-16 / 2026-02-23: PR #120: Integrate search functionality (take 2)
+  author: @grace
+  status: merged
+  created: 2026-02-16
+  merged: 2026-02-23
+  time_to_merge: 7d
+   2026-02-16: PR #120 created #created
+    author: @grace
+   2026-02-18: First review submitted #review
+    reviewer: @henry
+    feedback_time: 2d
+   2026-02-19: Changes requested #changes-requested
+    reviewer: @henry
+   2026-02-20: Re-review & approval #approved
+    reviewer: @henry
+    re_review_time: 1d
+   2026-02-23: Merged to main #merged
+    merged_by: @grace
+
+## PR #121: WIP: Update health check endpoint  #merged
+2026-02-20 / 2026-02-27: PR #121: WIP: Update health check endpoint
+  author: @eve
+  status: merged
+  created: 2026-02-20
+  merged: 2026-02-27
+  time_to_merge: 7d
+   2026-02-20: PR #121 created #created
+    author: @eve
+   2026-02-21: First review submitted #review
+    reviewer: @bob
+    feedback_time: 1d
+   2026-02-22: Changes requested #changes-requested
+    reviewer: @bob
+   2026-02-25: Re-review & approval #approved
+    reviewer: @bob
+    re_review_time: 3d
+   2026-02-27: Merged to main #merged
+    merged_by: @eve
+
+## PR #122: Extract loading skeletons (take 2)  #merged
+2026-02-20 / 2026-02-27: PR #122: Extract loading skeletons (take 2)
+  author: @eve
+  status: merged
+  created: 2026-02-20
+  merged: 2026-02-27
+  time_to_merge: 7d
+   2026-02-20: PR #122 created #created
+    author: @eve
+   2026-02-27: First review submitted #review
+    reviewer: @charlie
+    feedback_time: 7d
+   2026-02-27: Approved #approved
+    reviewer: @charlie
+   2026-02-27: Merged to main #merged
+    merged_by: @eve
+
+## PR #123: Implement color contrast in dark mode  #open
+2026-02-24 / 2026-03-01: PR #123: Implement color contrast in dark mode
+  author: @alice
+  status: stale
+  created: 2026-02-24
+   2026-02-24: PR #123 created #created
+    author: @alice
+   2026-03-01: First review submitted #review
+    reviewer: @diana
+    feedback_time: 5d
+
+## PR #124: Remove CSS grid layout (redux)  #closed
+2026-02-26 / 2026-03-01: PR #124: Remove CSS grid layout (redux)
+  author: @eve
+  status: closed (no merge)
+  created: 2026-02-26
+  closed: 2026-03-01
+   2026-02-26: PR #124 created #created
+    author: @eve
+   2026-02-26: First review submitted #review
+    reviewer: @bob
+    feedback_time: 0d
+   2026-02-27: Changes requested #changes-requested
+    reviewer: @bob
+   2026-02-28: Re-review & approval #approved
+    reviewer: @bob
+    re_review_time: 1d
+   2026-03-01: PR #124 closed without merge #closed
+    reason: out of scope
+
+## PR #125: Fix webhook delivery  #merged
+2026-02-27 / 2026-03-02: PR #125: Fix webhook delivery
+  author: @frank
+  status: merged
+  created: 2026-02-27
+  merged: 2026-03-02
+  time_to_merge: 3d
+   2026-02-27: PR #125 created #created
+    author: @frank
+   2026-03-01: First review submitted #review
+    reviewer: @diana
+    feedback_time: 2d
+   2026-03-01: Approved #approved
+    reviewer: @diana
+   2026-03-02: Merged to main #merged
+    merged_by: @frank
+
+## PR #126: Integrate form validation  #open
+2026-02-27: PR #126: Integrate form validation
+  author: @bob
+  status: open
+  created: 2026-02-27
+   2026-02-27: PR #126 created #created
+    author: @bob
+   2026-02-27: First review submitted #review
+    reviewer: @alice
+    feedback_time: 0d
+   2026-02-27: Approved #approved
+    reviewer: @alice
+
+## PR #127: Deprecate CI/CD pipeline  #merged
+2026-03-02 / 2026-03-05: PR #127: Deprecate CI/CD pipeline
+  author: @frank
+  status: merged
+  created: 2026-03-02
+  merged: 2026-03-05
+  time_to_merge: 3d
+   2026-03-02: PR #127 created #created
+    author: @frank
+   2026-03-04: First review submitted #review
+    reviewer: @diana
+    feedback_time: 2d
+   2026-03-04: Approved #approved
+    reviewer: @diana
+   2026-03-05: Merged to main #merged
+    merged_by: @frank
+
+## PR #128: Integrate null pointer in serializer (v2)  #merged
+2026-03-02 / 2026-03-10: PR #128: Integrate null pointer in serializer (v2)
+  author: @charlie
+  status: merged
+  created: 2026-03-02
+  merged: 2026-03-10
+  time_to_merge: 8d
+   2026-03-02: PR #128 created #created
+    author: @charlie
+   2026-03-03: First review submitted #review
+    reviewer: @diana
+    feedback_time: 1d
+   2026-03-04: Changes requested #changes-requested
+    reviewer: @diana
+   2026-03-05: Re-review & approval #approved
+    reviewer: @diana
+    re_review_time: 1d
+   2026-03-10: Merged to main #merged
+    merged_by: @charlie
+
+## PR #129: WIP: Rewrite error handling  #merged
+2026-03-05 / 2026-03-11: PR #129: WIP: Rewrite error handling
+  author: @grace
+  status: merged
+  created: 2026-03-05
+  merged: 2026-03-11
+  time_to_merge: 6d
+   2026-03-05: PR #129 created #created
+    author: @grace
+   2026-03-08: First review submitted #review
+    reviewer: @bob
+    feedback_time: 3d
+   2026-03-09: Changes requested #changes-requested
+    reviewer: @bob
+   2026-03-09: Re-review & approval #approved
+    reviewer: @bob
+    re_review_time: 0d
+   2026-03-11: Merged to main #merged
+    merged_by: @grace
+
+## PR #130: Draft: Migrate form validation  #merged
+2026-03-06: PR #130: Draft: Migrate form validation
+  author: @charlie
+  status: merged
+  created: 2026-03-06
+  merged: 2026-03-06
+  time_to_merge: 0d
+   2026-03-06: PR #130 created #created
+    author: @charlie
+   2026-03-06: First review submitted #review
+    reviewer: @henry
+    feedback_time: 0d
+   2026-03-06: Approved #approved
+    reviewer: @henry
+   2026-03-06: Merged to main #merged
+    merged_by: @charlie
+
+## PR #131: Extract API client in api  #merged
+2026-03-10 / 2026-03-17: PR #131: Extract API client in api
+  author: @eve
+  status: merged
+  created: 2026-03-10
+  merged: 2026-03-17
+  time_to_merge: 7d
+   2026-03-10: PR #131 created #created
+    author: @eve
+   2026-03-14: First review submitted #review
+    reviewer: @grace
+    feedback_time: 4d
+   2026-03-15: Changes requested #changes-requested
+    reviewer: @grace
+   2026-03-17: Re-review & approval #approved
+    reviewer: @grace
+    re_review_time: 2d
+   2026-03-17: Merged to main #merged
+    merged_by: @eve
+
+## PR #132: RFC: Migrate sort order in dropdowns  #merged
+2026-03-12 / 2026-03-14: PR #132: RFC: Migrate sort order in dropdowns
+  author: @bob
+  status: merged
+  created: 2026-03-12
+  merged: 2026-03-14
+  time_to_merge: 2d
+   2026-03-12: PR #132 created #created
+    author: @bob
+   2026-03-14: First review submitted #review
+    reviewer: @eve
+    feedback_time: 2d
+   2026-03-14: Approved #approved
+    reviewer: @eve
+   2026-03-14: Merged to main #merged
+    merged_by: @bob
+
+## PR #133: Extract test coverage for utils  #merged
+2026-03-12 / 2026-03-17: PR #133: Extract test coverage for utils
+  author: @alice
+  status: merged
+  created: 2026-03-12
+  merged: 2026-03-17
+  time_to_merge: 5d
+   2026-03-12: PR #133 created #created
+    author: @alice
+   2026-03-13: First review submitted #review
+    reviewer: @grace
+    feedback_time: 1d
+   2026-03-14: Changes requested #changes-requested
+    reviewer: @grace
+   2026-03-17: Re-review & approval #approved
+    reviewer: @grace
+    re_review_time: 3d
+   2026-03-17: Merged to main #merged
+    merged_by: @alice
+
+## PR #134: Refactor race condition in concurrent requests  #closed
+2026-03-13 / 2026-03-15: PR #134: Refactor race condition in concurrent requests
+  author: @bob
+  status: closed (no merge)
+  created: 2026-03-13
+  closed: 2026-03-15
+   2026-03-13: PR #134 created #created
+    author: @bob
+   2026-03-15: First review submitted #review
+    reviewer: @grace
+    feedback_time: 2d
+   2026-03-15: Approved #approved
+    reviewer: @grace
+   2026-03-15: PR #134 closed without merge #closed
+    reason: no longer needed
+
+## PR #135: Integrate keyboard shortcuts in backend  #merged
+2026-03-16 / 2026-03-22: PR #135: Integrate keyboard shortcuts in backend
+  author: @alice
+  status: merged
+  created: 2026-03-16
+  merged: 2026-03-22
+  time_to_merge: 6d
+   2026-03-16: PR #135 created #created
+    author: @alice
+   2026-03-21: First review submitted #review
+    reviewer: @henry
+    feedback_time: 5d
+   2026-03-21: Approved #approved
+    reviewer: @henry
+   2026-03-22: Merged to main #merged
+    merged_by: @alice
+
+## PR #136: WIP: Rewrite JSON schema validation  #merged
+2026-03-20 / 2026-03-26: PR #136: WIP: Rewrite JSON schema validation
+  author: @eve
+  status: merged
+  created: 2026-03-20
+  merged: 2026-03-26
+  time_to_merge: 6d
+   2026-03-20: PR #136 created #created
+    author: @eve
+   2026-03-23: First review submitted #review
+    reviewer: @bob
+    feedback_time: 3d
+   2026-03-24: Changes requested #changes-requested
+    reviewer: @bob
+   2026-03-26: Re-review & approval #approved
+    reviewer: @bob
+    re_review_time: 2d
+   2026-03-26: Merged to main #merged
+    merged_by: @eve
+
+## PR #137: Consolidate dev container setup  #merged
+2026-03-20 / 2026-03-25: PR #137: Consolidate dev container setup
+  author: @grace
+  status: merged
+  created: 2026-03-20
+  merged: 2026-03-25
+  time_to_merge: 5d
+   2026-03-20: PR #137 created #created
+    author: @grace
+   2026-03-23: First review submitted #review
+    reviewer: @alice
+    feedback_time: 3d
+   2026-03-23: Approved #approved
+    reviewer: @alice
+   2026-03-25: Merged to main #merged
+    merged_by: @grace
+
+## PR #138: Update performance  #merged
+2026-03-27 / 2026-04-07: PR #138: Update performance
+  author: @bob
+  status: merged
+  created: 2026-03-27
+  merged: 2026-04-07
+  time_to_merge: 11d
+   2026-03-27: PR #138 created #created
+    author: @bob
+   2026-04-06: First review submitted #review
+    reviewer: @henry
+    feedback_time: 10d
+   2026-04-06: Approved #approved
+    reviewer: @henry
+   2026-04-07: Merged to main #merged
+    merged_by: @bob
+
+## PR #139: Improve accessibility labels in admin  #open
+2026-03-27 / 2026-03-28: PR #139: Improve accessibility labels in admin
+  author: @grace
+  status: open
+  created: 2026-03-27
+   2026-03-27: PR #139 created #created
+    author: @grace
+   2026-03-27: First review submitted #review
+    reviewer: @eve
+    feedback_time: 0d
+   2026-03-28: Changes requested #changes-requested
+    reviewer: @eve
+   2026-03-28: Re-review & approval #approved
+    reviewer: @eve
+    re_review_time: 0d
+
+## PR #140: RFC: Refactor unit tests for payment module  #merged
+2026-03-30 / 2026-04-01: PR #140: RFC: Refactor unit tests for payment module
+  author: @bob
+  status: merged
+  created: 2026-03-30
+  merged: 2026-04-01
+  time_to_merge: 2d
+   2026-03-30: PR #140 created #created
+    author: @bob
+   2026-04-01: First review submitted #review
+    reviewer: @grace
+    feedback_time: 2d
+   2026-04-01: Approved #approved
+    reviewer: @grace
+   2026-04-01: Merged to main #merged
+    merged_by: @bob
+
+## PR #141: Remove config file parser in core  #closed
+2026-03-30 / 2026-04-15: PR #141: Remove config file parser in core
+  author: @alice
+  status: closed (no merge)
+  created: 2026-03-30
+  closed: 2026-04-15
+   2026-03-30: PR #141 created #created
+    author: @alice
+   2026-04-09: First review submitted #review
+    reviewer: @grace
+    feedback_time: 10d
+   2026-04-10: Changes requested #changes-requested
+    reviewer: @grace
+   2026-04-12: Re-review & approval #approved
+    reviewer: @grace
+    re_review_time: 2d
+   2026-04-15: PR #141 closed without merge #closed
+    reason: abandoned
+
+## PR #142: Integrate cross-browser compatibility  #closed
+2026-03-31 / 2026-04-01: PR #142: Integrate cross-browser compatibility
+  author: @frank
+  status: closed (no merge)
+  created: 2026-03-31
+  closed: 2026-04-01
+   2026-03-31: PR #142 created #created
+    author: @frank
+   2026-03-31: First review submitted #review
+    reviewer: @bob
+    feedback_time: 0d
+   2026-03-31: Approved #approved
+    reviewer: @bob
+   2026-04-01: PR #142 closed without merge #closed
+    reason: abandoned
+
+## PR #143: Add dependencies in auth  #merged
+2026-04-01 / 2026-04-02: PR #143: Add dependencies in auth
+  author: @charlie
+  status: merged
+  created: 2026-04-01
+  merged: 2026-04-02
+  time_to_merge: 1d
+   2026-04-01: PR #143 created #created
+    author: @charlie
+   2026-04-02: First review submitted #review
+    reviewer: @frank
+    feedback_time: 1d
+   2026-04-02: Approved #approved
+    reviewer: @frank
+   2026-04-02: Merged to main #merged
+    merged_by: @charlie
+
+## PR #144: Add CSS grid layout in admin  #open
+2026-04-08 / 2026-04-11: PR #144: Add CSS grid layout in admin
+  author: @charlie
+  status: open
+  created: 2026-04-08
+   2026-04-08: PR #144 created #created
+    author: @charlie
+   2026-04-11: First review submitted #review
+    reviewer: @frank
+    feedback_time: 3d
+   2026-04-11: Approved #approved
+    reviewer: @frank
+
+## PR #145: Improve WebSocket reconnection  #closed
+2026-04-09 / 2026-04-17: PR #145: Improve WebSocket reconnection
+  author: @grace
+  status: closed (no merge)
+  created: 2026-04-09
+  closed: 2026-04-17
+   2026-04-09: PR #145 created #created
+    author: @grace
+   2026-04-11: First review submitted #review
+    reviewer: @eve
+    feedback_time: 2d
+   2026-04-12: Changes requested #changes-requested
+    reviewer: @eve
+   2026-04-14: Re-review & approval #approved
+    reviewer: @eve
+    re_review_time: 2d
+   2026-04-17: PR #145 closed without merge #closed
+    reason: out of scope
+
+## PR #146: WIP: Deprecate login redirect bug  #merged
+2026-04-13 / 2026-04-19: PR #146: WIP: Deprecate login redirect bug
+  author: @diana
+  status: merged
+  created: 2026-04-13
+  merged: 2026-04-19
+  time_to_merge: 6d
+   2026-04-13: PR #146 created #created
+    author: @diana
+   2026-04-16: First review submitted #review
+    reviewer: @alice
+    feedback_time: 3d
+   2026-04-17: Changes requested #changes-requested
+    reviewer: @alice
+   2026-04-18: Re-review & approval #approved
+    reviewer: @alice
+    re_review_time: 1d
+   2026-04-19: Merged to main #merged
+    merged_by: @diana
+
+## PR #147: Extract performance  #merged
+2026-04-15 / 2026-04-20: PR #147: Extract performance
+  author: @grace
+  status: merged
+  created: 2026-04-15
+  merged: 2026-04-20
+  time_to_merge: 5d
+   2026-04-15: PR #147 created #created
+    author: @grace
+   2026-04-16: First review submitted #review
+    reviewer: @bob
+    feedback_time: 1d
+   2026-04-17: Changes requested #changes-requested
+    reviewer: @bob
+   2026-04-18: Re-review & approval #approved
+    reviewer: @bob
+    re_review_time: 1d
+   2026-04-20: Merged to main #merged
+    merged_by: @grace
+
+## PR #148: Introduce API documentation  #merged
+2026-04-23 / 2026-04-29: PR #148: Introduce API documentation
+  author: @charlie
+  status: merged
+  created: 2026-04-23
+  merged: 2026-04-29
+  time_to_merge: 6d
+   2026-04-23: PR #148 created #created
+    author: @charlie
+   2026-04-28: First review submitted #review
+    reviewer: @diana
+    feedback_time: 5d
+   2026-04-28: Approved #approved
+    reviewer: @diana
+   2026-04-29: Merged to main #merged
+    merged_by: @charlie
+
+## PR #149: Refactor rate limiting  #merged
+2026-04-23 / 2026-04-30: PR #149: Refactor rate limiting
+  author: @charlie
+  status: merged
+  created: 2026-04-23
+  merged: 2026-04-30
+  time_to_merge: 7d
+   2026-04-23: PR #149 created #created
+    author: @charlie
+   2026-04-30: First review submitted #review
+    reviewer: @frank
+    feedback_time: 7d
+   2026-04-30: Approved #approved
+    reviewer: @frank
+   2026-04-30: Merged to main #merged
+    merged_by: @charlie
+
+## PR #150: Rewrite memory leak in data pipeline in admin  #closed
+2026-04-23 / 2026-04-30: PR #150: Rewrite memory leak in data pipeline in admin
+  author: @alice
+  status: closed (no merge)
+  created: 2026-04-23
+  closed: 2026-04-30
+   2026-04-23: PR #150 created #created
+    author: @alice
+   2026-04-26: First review submitted #review
+    reviewer: @eve
+    feedback_time: 3d
+   2026-04-27: Changes requested #changes-requested
+    reviewer: @eve
+   2026-04-30: PR #150 closed without merge #closed
+    reason: duplicate
+
+## PR #151: Implement loading skeletons  #open
+2026-04-29: PR #151: Implement loading skeletons
+  author: @alice
+  status: open
+  created: 2026-04-29
+   2026-04-29: PR #151 created #created
+    author: @alice
+   2026-04-29: First review submitted #review
+    reviewer: @bob
+    feedback_time: 0d
+   2026-04-29: Approved #approved
+    reviewer: @bob
+
+## PR #152: Refactor cross-browser compatibility in shared  #merged
+2026-04-30 / 2026-05-08: PR #152: Refactor cross-browser compatibility in shared
+  author: @charlie
+  status: merged
+  created: 2026-04-30
+  merged: 2026-05-08
+  time_to_merge: 8d
+   2026-04-30: PR #152 created #created
+    author: @charlie
+   2026-05-03: First review submitted #review
+    reviewer: @frank
+    feedback_time: 3d
+   2026-05-04: Changes requested #changes-requested
+    reviewer: @frank
+   2026-05-05: Re-review & approval #approved
+    reviewer: @frank
+    re_review_time: 1d
+   2026-05-08: Merged to main #merged
+    merged_by: @charlie
+
+## PR #153: Consolidate null pointer in serializer in shared  #merged
+2026-05-04 / 2026-05-11: PR #153: Consolidate null pointer in serializer in shared
+  author: @frank
+  status: merged
+  created: 2026-05-04
+  merged: 2026-05-11
+  time_to_merge: 7d
+   2026-05-04: PR #153 created #created
+    author: @frank
+   2026-05-05: First review submitted #review
+    reviewer: @eve
+    feedback_time: 1d
+   2026-05-06: Changes requested #changes-requested
+    reviewer: @eve
+   2026-05-06: Re-review & approval #approved
+    reviewer: @eve
+    re_review_time: 0d
+   2026-05-11: Merged to main #merged
+    merged_by: @frank
+
+## PR #154: Rewrite rate limiting in admin  #closed
+2026-05-04 / 2026-05-10: PR #154: Rewrite rate limiting in admin
+  author: @charlie
+  status: closed (no merge)
+  created: 2026-05-04
+  closed: 2026-05-10
+   2026-05-04: PR #154 created #created
+    author: @charlie
+   2026-05-04: First review submitted #review
+    reviewer: @henry
+    feedback_time: 0d
+   2026-05-05: Changes requested #changes-requested
+    reviewer: @henry
+   2026-05-05: Re-review & approval #approved
+    reviewer: @henry
+    re_review_time: 0d
+   2026-05-10: PR #154 closed without merge #closed
+    reason: duplicate
+
+## PR #155: Rewrite database queries (redux)  #closed
+2026-05-04 / 2026-05-06: PR #155: Rewrite database queries (redux)
+  author: @charlie
+  status: closed (no merge)
+  created: 2026-05-04
+  closed: 2026-05-06
+   2026-05-04: PR #155 created #created
+    author: @charlie
+   2026-05-05: First review submitted #review
+    reviewer: @grace
+    feedback_time: 1d
+   2026-05-06: Changes requested #changes-requested
+    reviewer: @grace
+   2026-05-06: PR #155 closed without merge #closed
+    reason: no longer needed
+
+## PR #156: Optimize rate limiting  #merged
+2026-05-06 / 2026-05-07: PR #156: Optimize rate limiting
+  author: @frank
+  status: merged
+  created: 2026-05-06
+  merged: 2026-05-07
+  time_to_merge: 1d
+   2026-05-06: PR #156 created #created
+    author: @frank
+   2026-05-07: First review submitted #review
+    reviewer: @grace
+    feedback_time: 1d
+   2026-05-07: Approved #approved
+    reviewer: @grace
+   2026-05-07: Merged to main #merged
+    merged_by: @frank
+
+## PR #157: Introduce unit tests for payment module in auth  #merged
+2026-05-07 / 2026-05-11: PR #157: Introduce unit tests for payment module in auth
+  author: @diana
+  status: merged
+  created: 2026-05-07
+  merged: 2026-05-11
+  time_to_merge: 4d
+   2026-05-07: PR #157 created #created
+    author: @diana
+   2026-05-07: First review submitted #review
+    reviewer: @frank
+    feedback_time: 0d
+   2026-05-08: Changes requested #changes-requested
+    reviewer: @frank
+   2026-05-11: Re-review & approval #approved
+    reviewer: @frank
+    re_review_time: 3d
+   2026-05-11: Merged to main #merged
+    merged_by: @diana
+
+## PR #158: Consolidate backup rotation script in admin  #merged
+2026-05-07 / 2026-05-11: PR #158: Consolidate backup rotation script in admin
+  author: @henry
+  status: merged
+  created: 2026-05-07
+  merged: 2026-05-11
+  time_to_merge: 4d
+   2026-05-07: PR #158 created #created
+    author: @henry
+   2026-05-09: First review submitted #review
+    reviewer: @diana
+    feedback_time: 2d
+   2026-05-09: Approved #approved
+    reviewer: @diana
+   2026-05-11: Merged to main #merged
+    merged_by: @henry
+
+## PR #159: Integrate dependencies (take 2)  #open
+2026-05-08 / 2026-05-13: PR #159: Integrate dependencies (take 2)
+  author: @frank
+  status: open
+  created: 2026-05-08
+   2026-05-08: PR #159 created #created
+    author: @frank
+   2026-05-13: First review submitted #review
+    reviewer: @bob
+    feedback_time: 5d
+   2026-05-13: Approved #approved
+    reviewer: @bob
+
+## PR #160: Rewrite documentation in admin  #merged
+2026-05-11 / 2026-05-12: PR #160: Rewrite documentation in admin
+  author: @eve
+  status: merged
+  created: 2026-05-11
+  merged: 2026-05-12
+  time_to_merge: 1d
+   2026-05-11: PR #160 created #created
+    author: @eve
+   2026-05-11: First review submitted #review
+    reviewer: @bob
+    feedback_time: 0d
+   2026-05-12: Changes requested #changes-requested
+    reviewer: @bob
+   2026-05-12: Re-review & approval #approved
+    reviewer: @bob
+    re_review_time: 0d
+   2026-05-12: Merged to main #merged
+    merged_by: @eve

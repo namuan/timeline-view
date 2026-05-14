@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PR Timeline — MarkWhen</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #21262d;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text-dim: #8b949e;
+    --green: #3fb950;
+    --orange: #d29922;
+    --red: #f85149;
+    --blue: #58a6ff;
+    --purple: #bc8cff;
+    --cyan: #39d2c0;
+    --created: var(--green);
+    --review: var(--blue);
+    --changes: var(--orange);
+    --approved: var(--purple);
+    --merged: var(--green);
+    --closed: var(--red);
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 24px;
+    min-height: 100vh;
+  }
+  .header {
+    max-width: 1200px;
+    margin: 0 auto 32px;
+  }
+  .header h1 { font-size: 24px; font-weight: 600; display: flex; align-items: center; gap: 12px; }
+  .header h1 small { font-size: 14px; font-weight: 400; color: var(--text-dim); }
+  .header .subtitle { color: var(--text-dim); font-size: 14px; margin-top: 4px; }
+  .source-link { color: var(--blue); text-decoration: none; font-size: 13px; }
+  .source-link:hover { text-decoration: underline; }
+  .stats-row {
+    display: flex; gap: 24px; margin-top: 16px; flex-wrap: wrap;
+  }
+  .stat {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 20px; display: flex; flex-direction: column;
+  }
+  .stat .num { font-size: 22px; font-weight: 600; }
+  .stat .label { font-size: 12px; color: var(--text-dim); text-transform: uppercase; letter-spacing: .5px; }
+  .legend {
+    display: flex; gap: 16px; flex-wrap: wrap; margin-top: 16px;
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-dim); }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .legend-dot.created { background: var(--created); }
+  .legend-dot.review { background: var(--review); }
+  .legend-dot.changes { background: var(--changes); }
+  .legend-dot.approved { background: var(--approved); }
+  .legend-dot.merged { background: var(--merged); }
+  .legend-dot.closed { background: var(--closed); }
+
+  .mw-block {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    margin-top: 20px; max-width: 1200px; margin-left: auto; margin-right: auto;
+    overflow: hidden;
+  }
+  .mw-toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 16px; background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+  .mw-toolbar .tabs { display: flex; gap: 0; }
+  .mw-toolbar .tab {
+    padding: 6px 16px; font-size: 13px; cursor: pointer; border: none;
+    background: transparent; color: var(--text-dim); border-radius: 6px 6px 0 0;
+  }
+  .mw-toolbar .tab.active { background: var(--surface); color: var(--text); }
+  .mw-content { padding: 0; }
+  .mw-content.hidden { display: none; }
+
+  #timeline-display {
+    padding: 24px 32px 32px;
+    overflow-x: auto;
+  }
+  .tl-container {
+    position: relative;
+  }
+  .tl-axis-labels { position: relative; height: 24px; }
+  .tl-axis-label {
+    position: absolute; font-size: 11px; color: var(--text-dim);
+    transform: translateX(-50%); white-space: nowrap;
+  }
+  .tl-grid {
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none;
+  }
+  .tl-grid-line {
+    position: absolute; top: 0; bottom: 0; width: 1px; background: var(--border);
+    opacity: 0.5;
+  }
+
+  .tl-row {
+    display: flex; height: 76px; margin: 2px 0;
+  }
+  .tl-row-label {
+    position: sticky; left: 0; flex-shrink: 0;
+    z-index: 10; background: var(--bg);
+    display: flex; align-items: center; font-size: 12px;
+    height: 28px; top: 24px; padding: 0 8px 0 4px;
+    overflow: hidden;
+  }
+  .tl-row-label::after {
+    content: ''; position: absolute; right: 0; top: -24px; bottom: -24px;
+    width: 1px; background: var(--border); pointer-events: none;
+  }
+  .tl-axis-row {
+    display: flex; height: 40px; margin-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .tl-axis-label-cell {
+    position: sticky; left: 0; flex-shrink: 0; width: 200px;
+    z-index: 10; background: var(--bg);
+    display: flex; align-items: flex-end; font-size: 11px; color: var(--text-dim);
+    padding: 0 8px 4px 4px;
+  }
+  .tl-axis-label-cell::after {
+    content: ''; position: absolute; right: 0; top: 0; bottom: 0;
+    width: 1px; background: var(--border); pointer-events: none;
+  }
+  .tl-track {
+    position: relative; flex: 1; min-width: 0;
+  }
+  .tl-pr-bar {
+    position: absolute; height: 28px; border-radius: 6px;
+    background: var(--surface2); border: 1px solid var(--border);
+    display: flex; align-items: center; padding: 0 10px;
+    overflow: hidden; cursor: pointer; transition: height .15s, box-shadow .15s;
+    top: 10px;
+  }
+  .tl-pr-bar:hover {
+    height: 34px; top: 7px;
+    box-shadow: 0 0 20px rgba(88,166,255,.15);
+  }
+  .tl-pr-bar .pr-label {
+    font-size: 11px; font-weight: 500; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis; color: var(--text);
+    position: relative; z-index: 2;
+  }
+  .tl-pr-bar .pr-meta {
+    font-size: 10px; color: var(--text-dim); margin-left: 8px;
+    white-space: nowrap; position: relative; z-index: 2;
+  }
+  .tl-event-circle {
+    position: absolute; width: 12px; height: 12px; border-radius: 50%;
+    transform: translateX(-50%); z-index: 3;
+    cursor: pointer; transition: transform .15s, box-shadow .15s;
+    top: 48px;
+  }
+  .tl-event-circle:hover {
+    transform: translateX(-50%) scale(1.5);
+    box-shadow: 0 0 14px rgba(255,255,255,.3);
+    z-index: 10;
+  }
+  .tl-event-circle.created { background: var(--created); }
+  .tl-event-circle.review { background: var(--review); }
+  .tl-event-circle.changes-requested { background: var(--changes); }
+  .tl-event-circle.approved { background: var(--approved); }
+  .tl-event-circle.merged { background: var(--merged); }
+  .tl-event-circle.closed { background: var(--closed); }
+  .tl-event-timing {
+    position: absolute; font-size: 9px; color: var(--text-dim);
+    white-space: nowrap; transform: translateX(-50%); top: 64px;
+    pointer-events: none;
+  }
+
+  /* Tooltip */
+  .tooltip {
+    position: fixed; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; padding: 12px 16px; font-size: 13px;
+    z-index: 100; pointer-events: none; opacity: 0;
+    transition: opacity .15s; max-width: 280px;
+    box-shadow: 0 8px 32px rgba(0,0,0,.4);
+  }
+  .tooltip.show { opacity: 1; }
+  .tooltip .tt-title { font-weight: 600; margin-bottom: 4px; }
+  .tooltip .tt-row { display: flex; justify-content: space-between; gap: 16px; font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+  .tooltip .tt-row .tt-val { color: var(--text); }
+  .tooltip .tt-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+
+  /* Raw MW source */
+  #mw-source {
+    padding: 16px 20px;
+    font-family: 'SF Mono', 'Cascadia Code', 'Fira Code', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    color: var(--text-dim);
+    tab-size: 2;
+  }
+  #mw-source .kw { color: var(--blue); }
+  #mw-source .dt { color: var(--cyan); }
+  #mw-source .tg { color: var(--green); }
+  #mw-source .cm { color: var(--text-dim); font-style: italic; }
+  #mw-source .pr { color: var(--orange); font-weight: 500; }
+  #mw-source .at { color: var(--purple); }
+  #mw-source .pr-line { display: block; }
+  #mw-source .sub-event { padding-left: 2ch; display: block; }
+</style>
+<script>window.__INLINED_MW = `title: GitHub PR Timeline — 2026
+timezone: UTC
+description: Generated PR lifecycle data (seed=120, 60 PRs, 2026-01-01 / 2026-05-14)
+
+## PR #101: Integrate state management  #open
+2026-01-02: PR #101: Integrate state management
+  author: @diana
+  status: open
+  created: 2026-01-02
+   2026-01-02: PR #101 created #created
+    author: @diana
+   2026-01-02: First review submitted #review
+    reviewer: @grace
+    feedback_time: 0d
+   2026-01-02: Approved #approved
+    reviewer: @grace
+
+## PR #102: Remove test coverage for utils  #merged
+2026-01-05 / 2026-01-06: PR #102: Remove test coverage for utils
+  author: @alice
+  status: merged
+  created: 2026-01-05
+  merged: 2026-01-06
+  time_to_merge: 1d
+   2026-01-05: PR #102 created #created
+    author: @alice
+   2026-01-06: First review submitted #review
+    reviewer: @eve
+    feedback_time: 1d
+   2026-01-06: Approved #approved
+    reviewer: @eve
+   2026-01-06: Merged to main #merged
+    merged_by: @alice
+
+## PR #103: WIP: Refactor notification system  #open
+2026-01-05 / 2026-01-11: PR #103: WIP: Refactor notification system
+  author: @frank
+  status: open
+  created: 2026-01-05
+   2026-01-05: PR #103 created #created
+    author: @frank
+   2026-01-08: First review submitted #review
+    reviewer: @diana
+    feedback_time: 3d
+   2026-01-09: Changes requested #changes-requested
+    reviewer: @diana
+   2026-01-11: Re-review & approval #approved
+    reviewer: @diana
+    re_review_time: 2d
+
+## PR #104: Extract database queries in backend  #merged
+2026-01-12 / 2026-01-25: PR #104: Extract database queries in backend
+  author: @eve
+  status: merged
+  created: 2026-01-12
+  merged: 2026-01-25
+  time_to_merge: 13d
+   2026-01-12: PR #104 created #created
+    author: @eve
+   2026-01-19: First review submitted #review
+    reviewer: @grace
+    feedback_time: 7d
+   2026-01-20: Changes requested #changes-requested
+    reviewer: @grace
+   2026-01-25: Re-review & approval #approved
+    reviewer: @grace
+    re_review_time: 5d
+   2026-01-25: Merged to main #merged
+    merged_by: @eve
+
+## PR #105: Integrate session management (take 2)  #merged
+2026-01-15 / 2026-01-19: PR #105: Integrate session management (take 2)
+  author: @eve
+  status: merged
+  created: 2026-01-15
+  merged: 2026-01-19
+  time_to_merge: 4d
+   2026-01-15: PR #105 created #created
+    author: @eve
+   2026-01-17: First review submitted #review
+    reviewer: @henry
+    feedback_time: 2d
+   2026-01-17: Approved #approved
+    reviewer: @henry
+   2026-01-19: Merged to main #merged
+    merged_by: @eve
+
+## PR #106: Refactor mobile styling (v2)  #merged
+2026-01-15 / 2026-01-21: PR #106: Refactor mobile styling (v2)
+  author: @bob
+  status: merged
+  created: 2026-01-15
+  merged: 2026-01-21
+  time_to_merge: 6d
+   2026-01-15: PR #106 created #created
+    author: @bob
+   2026-01-19: First review submitted #review
+    reviewer: @eve
+    feedback_time: 4d
+   2026-01-19: Approved #approved
+    reviewer: @eve
+   2026-01-21: Merged to main #merged
+    merged_by: @bob
+
+## PR #107: Refactor OAuth integration  #closed
+2026-01-20 / 2026-01-21: PR #107: Refactor OAuth integration
+  author: @bob
+  status: closed (no merge)
+  created: 2026-01-20
+  closed: 2026-01-21
+   2026-01-20: PR #107 created #created
+    author: @bob
+   2026-01-20: First review submitted #review
+    reviewer: @diana
+    feedback_time: 0d
+   2026-01-20: Approved #approved
+    reviewer: @diana
+   2026-01-21: PR #107 closed without merge #closed
+    reason: abandoned
+
+## PR #108: Draft: Improve form validation  #merged
+2026-01-23 / 2026-01-29: PR #108: Draft: Improve form validation
+  author: @charlie
+  status: merged
+  created: 2026-01-23
+  merged: 2026-01-29
+  time_to_merge: 6d
+   2026-01-23: PR #108 created #created
+    author: @charlie
+   2026-01-24: First review submitted #review
+    reviewer: @eve
+    feedback_time: 1d
+   2026-01-24: Approved #approved
+    reviewer: @eve
+   2026-01-29: Merged to main #merged
+    merged_by: @charlie
+
+## PR #109: Optimize loading skeletons in frontend  #merged
+2026-01-28 / 2026-01-30: PR #109: Optimize loading skeletons in frontend
+  author: @frank
+  status: merged
+  created: 2026-01-28
+  merged: 2026-01-30
+  time_to_merge: 2d
+   2026-01-28: PR #109 created #created
+    author: @frank
+   2026-01-28: First review submitted #review
+    reviewer: @charlie
+    feedback_time: 0d
+   2026-01-29: Changes requested #changes-requested
+    reviewer: @charlie
+   2026-01-30: Re-review & approval #approved
+    reviewer: @charlie
+    re_review_time: 1d
+   2026-01-30: Merged to main #merged
+    merged_by: @frank
+
+## PR #110: Refactor search index rebuild  #open
+2026-01-28 / 2026-01-29: PR #110: Refactor search index rebuild
+  author: @grace
+  status: stale
+  created: 2026-01-28
+   2026-01-28: PR #110 created #created
+    author: @grace
+   2026-01-29: First review submitted #review
+    reviewer: @eve
+    feedback_time: 1d
+
+## PR #111: Integrate color contrast in dark mode in api  #merged
+2026-01-30 / 2026-02-01: PR #111: Integrate color contrast in dark mode in api
+  author: @diana
+  status: merged
+  created: 2026-01-30
+  merged: 2026-02-01
+  time_to_merge: 2d
+   2026-01-30: PR #111 created #created
+    author: @diana
+   2026-01-31: First review submitted #review
+    reviewer: @bob
+    feedback_time: 1d
+   2026-01-31: Approved #approved
+    reviewer: @bob
+   2026-02-01: Merged to main #merged
+    merged_by: @diana
+
+## PR #112: Refactor dev container setup in frontend  #open
+2026-02-02: PR #112: Refactor dev container setup in frontend
+  author: @charlie
+  status: open
+  created: 2026-02-02
+   2026-02-02: PR #112 created #created
+    author: @charlie
+   2026-02-02: First review submitted #review
+    reviewer: @eve
+    feedback_time: 0d
+   2026-02-02: Approved #approved
+    reviewer: @eve
+
+## PR #113: Optimize API documentation in shared  #merged
+2026-02-03 / 2026-02-10: PR #113: Optimize API documentation in shared
+  author: @eve
+  status: merged
+  created: 2026-02-03
+  merged: 2026-02-10
+  time_to_merge: 7d
+   2026-02-03: PR #113 created #created
+    author: @eve
+   2026-02-05: First review submitted #review
+    reviewer: @diana
+    feedback_time: 2d
+   2026-02-06: Changes requested #changes-requested
+    reviewer: @diana
+   2026-02-08: Re-review & approval #approved
+    reviewer: @diana
+    re_review_time: 2d
+   2026-02-10: Merged to main #merged
+    merged_by: @eve
+
+## PR #114: Improve search index rebuild (take 2)  #merged
+2026-02-04 / 2026-02-07: PR #114: Improve search index rebuild (take 2)
+  author: @diana
+  status: merged
+  created: 2026-02-04
+  merged: 2026-02-07
+  time_to_merge: 3d
+   2026-02-04: PR #114 created #created
+    author: @diana
+   2026-02-05: First review submitted #review
+    reviewer: @alice
+    feedback_time: 1d
+   2026-02-05: Approved #approved
+    reviewer: @alice
+   2026-02-07: Merged to main #merged
+    merged_by: @diana
+
+## PR #115: Migrate loading skeletons in shared  #merged
+2026-02-05 / 2026-02-18: PR #115: Migrate loading skeletons in shared
+  author: @henry
+  status: merged
+  created: 2026-02-05
+  merged: 2026-02-18
+  time_to_merge: 13d
+   2026-02-05: PR #115 created #created
+    author: @henry
+   2026-02-10: First review submitted #review
+    reviewer: @grace
+    feedback_time: 5d
+   2026-02-11: Changes requested #changes-requested
+    reviewer: @grace
+   2026-02-13: Re-review & approval #approved
+    reviewer: @grace
+    re_review_time: 2d
+   2026-02-18: Merged to main #merged
+    merged_by: @henry
+
+## PR #116: RFC: Fix sort order in dropdowns  #open
+2026-02-06 / 2026-02-07: PR #116: RFC: Fix sort order in dropdowns
+  author: @alice
+  status: open
+  created: 2026-02-06
+   2026-02-06: PR #116 created #created
+    author: @alice
+   2026-02-07: First review submitted #review
+    reviewer: @diana
+    feedback_time: 1d
+   2026-02-07: Approved #approved
+    reviewer: @diana
+
+## PR #117: Optimize login redirect bug in mobile  #closed
+2026-02-10 / 2026-02-16: PR #117: Optimize login redirect bug in mobile
+  author: @henry
+  status: closed (no merge)
+  created: 2026-02-10
+  closed: 2026-02-16
+   2026-02-10: PR #117 created #created
+    author: @henry
+   2026-02-15: First review submitted #review
+    reviewer: @diana
+    feedback_time: 5d
+   2026-02-15: Approved #approved
+    reviewer: @diana
+   2026-02-16: PR #117 closed without merge #closed
+    reason: abandoned
+
+## PR #118: Improve performance  #merged
+2026-02-11 / 2026-02-16: PR #118: Improve performance
+  author: @charlie
+  status: merged
+  created: 2026-02-11
+  merged: 2026-02-16
+  time_to_merge: 5d
+   2026-02-11: PR #118 created #created
+    author: @charlie
+   2026-02-12: First review submitted #review
+    reviewer: @grace
+    feedback_time: 1d
+   2026-02-13: Changes requested #changes-requested
+    reviewer: @grace
+   2026-02-13: Re-review & approval #approved
+    reviewer: @grace
+    re_review_time: 0d
+   2026-02-16: Merged to main #merged
+    merged_by: @charlie
+
+## PR #119: Migrate data export feature (redux)  #merged
+2026-02-12 / 2026-02-15: PR #119: Migrate data export feature (redux)
+  author: @frank
+  status: merged
+  created: 2026-02-12
+  merged: 2026-02-15
+  time_to_merge: 3d
+   2026-02-12: PR #119 created #created
+    author: @frank
+   2026-02-14: First review submitted #review
+    reviewer: @grace
+    feedback_time: 2d
+   2026-02-14: Approved #approved
+    reviewer: @grace
+   2026-02-15: Merged to main #merged
+    merged_by: @frank
+
+## PR #120: Integrate search functionality (take 2)  #merged
+2026-02-16 / 2026-02-23: PR #120: Integrate search functionality (take 2)
+  author: @grace
+  status: merged
+  created: 2026-02-16
+  merged: 2026-02-23
+  time_to_merge: 7d
+   2026-02-16: PR #120 created #created
+    author: @grace
+   2026-02-18: First review submitted #review
+    reviewer: @henry
+    feedback_time: 2d
+   2026-02-19: Changes requested #changes-requested
+    reviewer: @henry
+   2026-02-20: Re-review & approval #approved
+    reviewer: @henry
+    re_review_time: 1d
+   2026-02-23: Merged to main #merged
+    merged_by: @grace
+
+## PR #121: WIP: Update health check endpoint  #merged
+2026-02-20 / 2026-02-27: PR #121: WIP: Update health check endpoint
+  author: @eve
+  status: merged
+  created: 2026-02-20
+  merged: 2026-02-27
+  time_to_merge: 7d
+   2026-02-20: PR #121 created #created
+    author: @eve
+   2026-02-21: First review submitted #review
+    reviewer: @bob
+    feedback_time: 1d
+   2026-02-22: Changes requested #changes-requested
+    reviewer: @bob
+   2026-02-25: Re-review & approval #approved
+    reviewer: @bob
+    re_review_time: 3d
+   2026-02-27: Merged to main #merged
+    merged_by: @eve
+
+## PR #122: Extract loading skeletons (take 2)  #merged
+2026-02-20 / 2026-02-27: PR #122: Extract loading skeletons (take 2)
+  author: @eve
+  status: merged
+  created: 2026-02-20
+  merged: 2026-02-27
+  time_to_merge: 7d
+   2026-02-20: PR #122 created #created
+    author: @eve
+   2026-02-27: First review submitted #review
+    reviewer: @charlie
+    feedback_time: 7d
+   2026-02-27: Approved #approved
+    reviewer: @charlie
+   2026-02-27: Merged to main #merged
+    merged_by: @eve
+
+## PR #123: Implement color contrast in dark mode  #open
+2026-02-24 / 2026-03-01: PR #123: Implement color contrast in dark mode
+  author: @alice
+  status: stale
+  created: 2026-02-24
+   2026-02-24: PR #123 created #created
+    author: @alice
+   2026-03-01: First review submitted #review
+    reviewer: @diana
+    feedback_time: 5d
+
+## PR #124: Remove CSS grid layout (redux)  #closed
+2026-02-26 / 2026-03-01: PR #124: Remove CSS grid layout (redux)
+  author: @eve
+  status: closed (no merge)
+  created: 2026-02-26
+  closed: 2026-03-01
+   2026-02-26: PR #124 created #created
+    author: @eve
+   2026-02-26: First review submitted #review
+    reviewer: @bob
+    feedback_time: 0d
+   2026-02-27: Changes requested #changes-requested
+    reviewer: @bob
+   2026-02-28: Re-review & approval #approved
+    reviewer: @bob
+    re_review_time: 1d
+   2026-03-01: PR #124 closed without merge #closed
+    reason: out of scope
+
+## PR #125: Fix webhook delivery  #merged
+2026-02-27 / 2026-03-02: PR #125: Fix webhook delivery
+  author: @frank
+  status: merged
+  created: 2026-02-27
+  merged: 2026-03-02
+  time_to_merge: 3d
+   2026-02-27: PR #125 created #created
+    author: @frank
+   2026-03-01: First review submitted #review
+    reviewer: @diana
+    feedback_time: 2d
+   2026-03-01: Approved #approved
+    reviewer: @diana
+   2026-03-02: Merged to main #merged
+    merged_by: @frank
+
+## PR #126: Integrate form validation  #open
+2026-02-27: PR #126: Integrate form validation
+  author: @bob
+  status: open
+  created: 2026-02-27
+   2026-02-27: PR #126 created #created
+    author: @bob
+   2026-02-27: First review submitted #review
+    reviewer: @alice
+    feedback_time: 0d
+   2026-02-27: Approved #approved
+    reviewer: @alice
+
+## PR #127: Deprecate CI/CD pipeline  #merged
+2026-03-02 / 2026-03-05: PR #127: Deprecate CI/CD pipeline
+  author: @frank
+  status: merged
+  created: 2026-03-02
+  merged: 2026-03-05
+  time_to_merge: 3d
+   2026-03-02: PR #127 created #created
+    author: @frank
+   2026-03-04: First review submitted #review
+    reviewer: @diana
+    feedback_time: 2d
+   2026-03-04: Approved #approved
+    reviewer: @diana
+   2026-03-05: Merged to main #merged
+    merged_by: @frank
+
+## PR #128: Integrate null pointer in serializer (v2)  #merged
+2026-03-02 / 2026-03-10: PR #128: Integrate null pointer in serializer (v2)
+  author: @charlie
+  status: merged
+  created: 2026-03-02
+  merged: 2026-03-10
+  time_to_merge: 8d
+   2026-03-02: PR #128 created #created
+    author: @charlie
+   2026-03-03: First review submitted #review
+    reviewer: @diana
+    feedback_time: 1d
+   2026-03-04: Changes requested #changes-requested
+    reviewer: @diana
+   2026-03-05: Re-review & approval #approved
+    reviewer: @diana
+    re_review_time: 1d
+   2026-03-10: Merged to main #merged
+    merged_by: @charlie
+
+## PR #129: WIP: Rewrite error handling  #merged
+2026-03-05 / 2026-03-11: PR #129: WIP: Rewrite error handling
+  author: @grace
+  status: merged
+  created: 2026-03-05
+  merged: 2026-03-11
+  time_to_merge: 6d
+   2026-03-05: PR #129 created #created
+    author: @grace
+   2026-03-08: First review submitted #review
+    reviewer: @bob
+    feedback_time: 3d
+   2026-03-09: Changes requested #changes-requested
+    reviewer: @bob
+   2026-03-09: Re-review & approval #approved
+    reviewer: @bob
+    re_review_time: 0d
+   2026-03-11: Merged to main #merged
+    merged_by: @grace
+
+## PR #130: Draft: Migrate form validation  #merged
+2026-03-06: PR #130: Draft: Migrate form validation
+  author: @charlie
+  status: merged
+  created: 2026-03-06
+  merged: 2026-03-06
+  time_to_merge: 0d
+   2026-03-06: PR #130 created #created
+    author: @charlie
+   2026-03-06: First review submitted #review
+    reviewer: @henry
+    feedback_time: 0d
+   2026-03-06: Approved #approved
+    reviewer: @henry
+   2026-03-06: Merged to main #merged
+    merged_by: @charlie
+
+## PR #131: Extract API client in api  #merged
+2026-03-10 / 2026-03-17: PR #131: Extract API client in api
+  author: @eve
+  status: merged
+  created: 2026-03-10
+  merged: 2026-03-17
+  time_to_merge: 7d
+   2026-03-10: PR #131 created #created
+    author: @eve
+   2026-03-14: First review submitted #review
+    reviewer: @grace
+    feedback_time: 4d
+   2026-03-15: Changes requested #changes-requested
+    reviewer: @grace
+   2026-03-17: Re-review & approval #approved
+    reviewer: @grace
+    re_review_time: 2d
+   2026-03-17: Merged to main #merged
+    merged_by: @eve
+
+## PR #132: RFC: Migrate sort order in dropdowns  #merged
+2026-03-12 / 2026-03-14: PR #132: RFC: Migrate sort order in dropdowns
+  author: @bob
+  status: merged
+  created: 2026-03-12
+  merged: 2026-03-14
+  time_to_merge: 2d
+   2026-03-12: PR #132 created #created
+    author: @bob
+   2026-03-14: First review submitted #review
+    reviewer: @eve
+    feedback_time: 2d
+   2026-03-14: Approved #approved
+    reviewer: @eve
+   2026-03-14: Merged to main #merged
+    merged_by: @bob
+
+## PR #133: Extract test coverage for utils  #merged
+2026-03-12 / 2026-03-17: PR #133: Extract test coverage for utils
+  author: @alice
+  status: merged
+  created: 2026-03-12
+  merged: 2026-03-17
+  time_to_merge: 5d
+   2026-03-12: PR #133 created #created
+    author: @alice
+   2026-03-13: First review submitted #review
+    reviewer: @grace
+    feedback_time: 1d
+   2026-03-14: Changes requested #changes-requested
+    reviewer: @grace
+   2026-03-17: Re-review & approval #approved
+    reviewer: @grace
+    re_review_time: 3d
+   2026-03-17: Merged to main #merged
+    merged_by: @alice
+
+## PR #134: Refactor race condition in concurrent requests  #closed
+2026-03-13 / 2026-03-15: PR #134: Refactor race condition in concurrent requests
+  author: @bob
+  status: closed (no merge)
+  created: 2026-03-13
+  closed: 2026-03-15
+   2026-03-13: PR #134 created #created
+    author: @bob
+   2026-03-15: First review submitted #review
+    reviewer: @grace
+    feedback_time: 2d
+   2026-03-15: Approved #approved
+    reviewer: @grace
+   2026-03-15: PR #134 closed without merge #closed
+    reason: no longer needed
+
+## PR #135: Integrate keyboard shortcuts in backend  #merged
+2026-03-16 / 2026-03-22: PR #135: Integrate keyboard shortcuts in backend
+  author: @alice
+  status: merged
+  created: 2026-03-16
+  merged: 2026-03-22
+  time_to_merge: 6d
+   2026-03-16: PR #135 created #created
+    author: @alice
+   2026-03-21: First review submitted #review
+    reviewer: @henry
+    feedback_time: 5d
+   2026-03-21: Approved #approved
+    reviewer: @henry
+   2026-03-22: Merged to main #merged
+    merged_by: @alice
+
+## PR #136: WIP: Rewrite JSON schema validation  #merged
+2026-03-20 / 2026-03-26: PR #136: WIP: Rewrite JSON schema validation
+  author: @eve
+  status: merged
+  created: 2026-03-20
+  merged: 2026-03-26
+  time_to_merge: 6d
+   2026-03-20: PR #136 created #created
+    author: @eve
+   2026-03-23: First review submitted #review
+    reviewer: @bob
+    feedback_time: 3d
+   2026-03-24: Changes requested #changes-requested
+    reviewer: @bob
+   2026-03-26: Re-review & approval #approved
+    reviewer: @bob
+    re_review_time: 2d
+   2026-03-26: Merged to main #merged
+    merged_by: @eve
+
+## PR #137: Consolidate dev container setup  #merged
+2026-03-20 / 2026-03-25: PR #137: Consolidate dev container setup
+  author: @grace
+  status: merged
+  created: 2026-03-20
+  merged: 2026-03-25
+  time_to_merge: 5d
+   2026-03-20: PR #137 created #created
+    author: @grace
+   2026-03-23: First review submitted #review
+    reviewer: @alice
+    feedback_time: 3d
+   2026-03-23: Approved #approved
+    reviewer: @alice
+   2026-03-25: Merged to main #merged
+    merged_by: @grace
+
+## PR #138: Update performance  #merged
+2026-03-27 / 2026-04-07: PR #138: Update performance
+  author: @bob
+  status: merged
+  created: 2026-03-27
+  merged: 2026-04-07
+  time_to_merge: 11d
+   2026-03-27: PR #138 created #created
+    author: @bob
+   2026-04-06: First review submitted #review
+    reviewer: @henry
+    feedback_time: 10d
+   2026-04-06: Approved #approved
+    reviewer: @henry
+   2026-04-07: Merged to main #merged
+    merged_by: @bob
+
+## PR #139: Improve accessibility labels in admin  #open
+2026-03-27 / 2026-03-28: PR #139: Improve accessibility labels in admin
+  author: @grace
+  status: open
+  created: 2026-03-27
+   2026-03-27: PR #139 created #created
+    author: @grace
+   2026-03-27: First review submitted #review
+    reviewer: @eve
+    feedback_time: 0d
+   2026-03-28: Changes requested #changes-requested
+    reviewer: @eve
+   2026-03-28: Re-review & approval #approved
+    reviewer: @eve
+    re_review_time: 0d
+
+## PR #140: RFC: Refactor unit tests for payment module  #merged
+2026-03-30 / 2026-04-01: PR #140: RFC: Refactor unit tests for payment module
+  author: @bob
+  status: merged
+  created: 2026-03-30
+  merged: 2026-04-01
+  time_to_merge: 2d
+   2026-03-30: PR #140 created #created
+    author: @bob
+   2026-04-01: First review submitted #review
+    reviewer: @grace
+    feedback_time: 2d
+   2026-04-01: Approved #approved
+    reviewer: @grace
+   2026-04-01: Merged to main #merged
+    merged_by: @bob
+
+## PR #141: Remove config file parser in core  #closed
+2026-03-30 / 2026-04-15: PR #141: Remove config file parser in core
+  author: @alice
+  status: closed (no merge)
+  created: 2026-03-30
+  closed: 2026-04-15
+   2026-03-30: PR #141 created #created
+    author: @alice
+   2026-04-09: First review submitted #review
+    reviewer: @grace
+    feedback_time: 10d
+   2026-04-10: Changes requested #changes-requested
+    reviewer: @grace
+   2026-04-12: Re-review & approval #approved
+    reviewer: @grace
+    re_review_time: 2d
+   2026-04-15: PR #141 closed without merge #closed
+    reason: abandoned
+
+## PR #142: Integrate cross-browser compatibility  #closed
+2026-03-31 / 2026-04-01: PR #142: Integrate cross-browser compatibility
+  author: @frank
+  status: closed (no merge)
+  created: 2026-03-31
+  closed: 2026-04-01
+   2026-03-31: PR #142 created #created
+    author: @frank
+   2026-03-31: First review submitted #review
+    reviewer: @bob
+    feedback_time: 0d
+   2026-03-31: Approved #approved
+    reviewer: @bob
+   2026-04-01: PR #142 closed without merge #closed
+    reason: abandoned
+
+## PR #143: Add dependencies in auth  #merged
+2026-04-01 / 2026-04-02: PR #143: Add dependencies in auth
+  author: @charlie
+  status: merged
+  created: 2026-04-01
+  merged: 2026-04-02
+  time_to_merge: 1d
+   2026-04-01: PR #143 created #created
+    author: @charlie
+   2026-04-02: First review submitted #review
+    reviewer: @frank
+    feedback_time: 1d
+   2026-04-02: Approved #approved
+    reviewer: @frank
+   2026-04-02: Merged to main #merged
+    merged_by: @charlie
+
+## PR #144: Add CSS grid layout in admin  #open
+2026-04-08 / 2026-04-11: PR #144: Add CSS grid layout in admin
+  author: @charlie
+  status: open
+  created: 2026-04-08
+   2026-04-08: PR #144 created #created
+    author: @charlie
+   2026-04-11: First review submitted #review
+    reviewer: @frank
+    feedback_time: 3d
+   2026-04-11: Approved #approved
+    reviewer: @frank
+
+## PR #145: Improve WebSocket reconnection  #closed
+2026-04-09 / 2026-04-17: PR #145: Improve WebSocket reconnection
+  author: @grace
+  status: closed (no merge)
+  created: 2026-04-09
+  closed: 2026-04-17
+   2026-04-09: PR #145 created #created
+    author: @grace
+   2026-04-11: First review submitted #review
+    reviewer: @eve
+    feedback_time: 2d
+   2026-04-12: Changes requested #changes-requested
+    reviewer: @eve
+   2026-04-14: Re-review & approval #approved
+    reviewer: @eve
+    re_review_time: 2d
+   2026-04-17: PR #145 closed without merge #closed
+    reason: out of scope
+
+## PR #146: WIP: Deprecate login redirect bug  #merged
+2026-04-13 / 2026-04-19: PR #146: WIP: Deprecate login redirect bug
+  author: @diana
+  status: merged
+  created: 2026-04-13
+  merged: 2026-04-19
+  time_to_merge: 6d
+   2026-04-13: PR #146 created #created
+    author: @diana
+   2026-04-16: First review submitted #review
+    reviewer: @alice
+    feedback_time: 3d
+   2026-04-17: Changes requested #changes-requested
+    reviewer: @alice
+   2026-04-18: Re-review & approval #approved
+    reviewer: @alice
+    re_review_time: 1d
+   2026-04-19: Merged to main #merged
+    merged_by: @diana
+
+## PR #147: Extract performance  #merged
+2026-04-15 / 2026-04-20: PR #147: Extract performance
+  author: @grace
+  status: merged
+  created: 2026-04-15
+  merged: 2026-04-20
+  time_to_merge: 5d
+   2026-04-15: PR #147 created #created
+    author: @grace
+   2026-04-16: First review submitted #review
+    reviewer: @bob
+    feedback_time: 1d
+   2026-04-17: Changes requested #changes-requested
+    reviewer: @bob
+   2026-04-18: Re-review & approval #approved
+    reviewer: @bob
+    re_review_time: 1d
+   2026-04-20: Merged to main #merged
+    merged_by: @grace
+
+## PR #148: Introduce API documentation  #merged
+2026-04-23 / 2026-04-29: PR #148: Introduce API documentation
+  author: @charlie
+  status: merged
+  created: 2026-04-23
+  merged: 2026-04-29
+  time_to_merge: 6d
+   2026-04-23: PR #148 created #created
+    author: @charlie
+   2026-04-28: First review submitted #review
+    reviewer: @diana
+    feedback_time: 5d
+   2026-04-28: Approved #approved
+    reviewer: @diana
+   2026-04-29: Merged to main #merged
+    merged_by: @charlie
+
+## PR #149: Refactor rate limiting  #merged
+2026-04-23 / 2026-04-30: PR #149: Refactor rate limiting
+  author: @charlie
+  status: merged
+  created: 2026-04-23
+  merged: 2026-04-30
+  time_to_merge: 7d
+   2026-04-23: PR #149 created #created
+    author: @charlie
+   2026-04-30: First review submitted #review
+    reviewer: @frank
+    feedback_time: 7d
+   2026-04-30: Approved #approved
+    reviewer: @frank
+   2026-04-30: Merged to main #merged
+    merged_by: @charlie
+
+## PR #150: Rewrite memory leak in data pipeline in admin  #closed
+2026-04-23 / 2026-04-30: PR #150: Rewrite memory leak in data pipeline in admin
+  author: @alice
+  status: closed (no merge)
+  created: 2026-04-23
+  closed: 2026-04-30
+   2026-04-23: PR #150 created #created
+    author: @alice
+   2026-04-26: First review submitted #review
+    reviewer: @eve
+    feedback_time: 3d
+   2026-04-27: Changes requested #changes-requested
+    reviewer: @eve
+   2026-04-30: PR #150 closed without merge #closed
+    reason: duplicate
+
+## PR #151: Implement loading skeletons  #open
+2026-04-29: PR #151: Implement loading skeletons
+  author: @alice
+  status: open
+  created: 2026-04-29
+   2026-04-29: PR #151 created #created
+    author: @alice
+   2026-04-29: First review submitted #review
+    reviewer: @bob
+    feedback_time: 0d
+   2026-04-29: Approved #approved
+    reviewer: @bob
+
+## PR #152: Refactor cross-browser compatibility in shared  #merged
+2026-04-30 / 2026-05-08: PR #152: Refactor cross-browser compatibility in shared
+  author: @charlie
+  status: merged
+  created: 2026-04-30
+  merged: 2026-05-08
+  time_to_merge: 8d
+   2026-04-30: PR #152 created #created
+    author: @charlie
+   2026-05-03: First review submitted #review
+    reviewer: @frank
+    feedback_time: 3d
+   2026-05-04: Changes requested #changes-requested
+    reviewer: @frank
+   2026-05-05: Re-review & approval #approved
+    reviewer: @frank
+    re_review_time: 1d
+   2026-05-08: Merged to main #merged
+    merged_by: @charlie
+
+## PR #153: Consolidate null pointer in serializer in shared  #merged
+2026-05-04 / 2026-05-11: PR #153: Consolidate null pointer in serializer in shared
+  author: @frank
+  status: merged
+  created: 2026-05-04
+  merged: 2026-05-11
+  time_to_merge: 7d
+   2026-05-04: PR #153 created #created
+    author: @frank
+   2026-05-05: First review submitted #review
+    reviewer: @eve
+    feedback_time: 1d
+   2026-05-06: Changes requested #changes-requested
+    reviewer: @eve
+   2026-05-06: Re-review & approval #approved
+    reviewer: @eve
+    re_review_time: 0d
+   2026-05-11: Merged to main #merged
+    merged_by: @frank
+
+## PR #154: Rewrite rate limiting in admin  #closed
+2026-05-04 / 2026-05-10: PR #154: Rewrite rate limiting in admin
+  author: @charlie
+  status: closed (no merge)
+  created: 2026-05-04
+  closed: 2026-05-10
+   2026-05-04: PR #154 created #created
+    author: @charlie
+   2026-05-04: First review submitted #review
+    reviewer: @henry
+    feedback_time: 0d
+   2026-05-05: Changes requested #changes-requested
+    reviewer: @henry
+   2026-05-05: Re-review & approval #approved
+    reviewer: @henry
+    re_review_time: 0d
+   2026-05-10: PR #154 closed without merge #closed
+    reason: duplicate
+
+## PR #155: Rewrite database queries (redux)  #closed
+2026-05-04 / 2026-05-06: PR #155: Rewrite database queries (redux)
+  author: @charlie
+  status: closed (no merge)
+  created: 2026-05-04
+  closed: 2026-05-06
+   2026-05-04: PR #155 created #created
+    author: @charlie
+   2026-05-05: First review submitted #review
+    reviewer: @grace
+    feedback_time: 1d
+   2026-05-06: Changes requested #changes-requested
+    reviewer: @grace
+   2026-05-06: PR #155 closed without merge #closed
+    reason: no longer needed
+
+## PR #156: Optimize rate limiting  #merged
+2026-05-06 / 2026-05-07: PR #156: Optimize rate limiting
+  author: @frank
+  status: merged
+  created: 2026-05-06
+  merged: 2026-05-07
+  time_to_merge: 1d
+   2026-05-06: PR #156 created #created
+    author: @frank
+   2026-05-07: First review submitted #review
+    reviewer: @grace
+    feedback_time: 1d
+   2026-05-07: Approved #approved
+    reviewer: @grace
+   2026-05-07: Merged to main #merged
+    merged_by: @frank
+
+## PR #157: Introduce unit tests for payment module in auth  #merged
+2026-05-07 / 2026-05-11: PR #157: Introduce unit tests for payment module in auth
+  author: @diana
+  status: merged
+  created: 2026-05-07
+  merged: 2026-05-11
+  time_to_merge: 4d
+   2026-05-07: PR #157 created #created
+    author: @diana
+   2026-05-07: First review submitted #review
+    reviewer: @frank
+    feedback_time: 0d
+   2026-05-08: Changes requested #changes-requested
+    reviewer: @frank
+   2026-05-11: Re-review & approval #approved
+    reviewer: @frank
+    re_review_time: 3d
+   2026-05-11: Merged to main #merged
+    merged_by: @diana
+
+## PR #158: Consolidate backup rotation script in admin  #merged
+2026-05-07 / 2026-05-11: PR #158: Consolidate backup rotation script in admin
+  author: @henry
+  status: merged
+  created: 2026-05-07
+  merged: 2026-05-11
+  time_to_merge: 4d
+   2026-05-07: PR #158 created #created
+    author: @henry
+   2026-05-09: First review submitted #review
+    reviewer: @diana
+    feedback_time: 2d
+   2026-05-09: Approved #approved
+    reviewer: @diana
+   2026-05-11: Merged to main #merged
+    merged_by: @henry
+
+## PR #159: Integrate dependencies (take 2)  #open
+2026-05-08 / 2026-05-13: PR #159: Integrate dependencies (take 2)
+  author: @frank
+  status: open
+  created: 2026-05-08
+   2026-05-08: PR #159 created #created
+    author: @frank
+   2026-05-13: First review submitted #review
+    reviewer: @bob
+    feedback_time: 5d
+   2026-05-13: Approved #approved
+    reviewer: @bob
+
+## PR #160: Rewrite documentation in admin  #merged
+2026-05-11 / 2026-05-12: PR #160: Rewrite documentation in admin
+  author: @eve
+  status: merged
+  created: 2026-05-11
+  merged: 2026-05-12
+  time_to_merge: 1d
+   2026-05-11: PR #160 created #created
+    author: @eve
+   2026-05-11: First review submitted #review
+    reviewer: @bob
+    feedback_time: 0d
+   2026-05-12: Changes requested #changes-requested
+    reviewer: @bob
+   2026-05-12: Re-review & approval #approved
+    reviewer: @bob
+    re_review_time: 0d
+   2026-05-12: Merged to main #merged
+    merged_by: @eve
+`</script></head>
+<body>
+
+<div class="header">
+  <h1><span style="color:var(--blue)">◈</span> PR Timeline <small>MarkWhen Document</small></h1>
+  <div class="subtitle">
+    Pull request lifecycle tracking — creation, review feedback timings, and merge/close events
+    · <a class="source-link" id="source-link" href="pr-timeline-2026.mw">pr-timeline-2026.mw</a>
+  </div>
+  <div class="stats-row" id="stats-row"></div>
+  <div class="legend">
+    <span class="legend-item"><span class="legend-dot created"></span> Created</span>
+    <span class="legend-item"><span class="legend-dot review"></span> Review</span>
+    <span class="legend-item"><span class="legend-dot changes"></span> Changes Requested</span>
+    <span class="legend-item"><span class="legend-dot approved"></span> Approved</span>
+    <span class="legend-item"><span class="legend-dot merged"></span> Merged</span>
+    <span class="legend-item"><span class="legend-dot closed"></span> Closed (no merge)</span>
+  </div>
+</div>
+
+<div class="mw-block">
+  <div class="mw-toolbar">
+    <div class="tabs">
+      <button class="tab active" data-tab="timeline">Timeline</button>
+      <button class="tab" data-tab="source">Source</button>
+    </div>
+    <span style="font-size:12px;color:var(--text-dim)" id="mw-info">.mw · loading...</span>
+  </div>
+  <div class="mw-content" id="timeline-display"></div>
+  <div class="mw-content hidden" id="mw-source"></div>
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+// ── Parse MarkWhen ────────────────────────────────────────────────
+function parseMW(src) {
+  const lines = src.split('\n')
+  const prs = []
+  let currentPR = null
+
+  for (let raw of lines) {
+    const line = raw.trimEnd()
+    if (!line.trim() || line.startsWith('# ')) continue
+
+    const prMatch = line.match(/^##\s+(PR\s+#\d+.+)$/)
+    if (prMatch) {
+      if (currentPR) prs.push(currentPR)
+      currentPR = { title: prMatch[1], events: [], properties: {} }
+      continue
+    }
+
+    if (!currentPR) continue
+
+    const rangeMatch = line.match(/^(\d{4}-\d{2}-\d{2})\s*\/\s*(\d{4}-\d{2}-\d{2}):\s+(.+)$/)
+    if (rangeMatch && !line.startsWith(' ')) {
+      currentPR.start = rangeMatch[1]; currentPR.end = rangeMatch[2]
+      continue
+    }
+    const singleMatch = line.match(/^(\d{4}-\d{2}-\d{2}):\s+(.+)$/)
+    if (singleMatch && !line.startsWith(' ')) {
+      currentPR.start = singleMatch[1]; currentPR.end = singleMatch[1]
+      continue
+    }
+
+    const propMatch = line.match(/^\s{2}([a-z_]+):\s+(.+)$/)
+    if (propMatch && !line.match(/^\s{4}/)) {
+      currentPR.properties[propMatch[1]] = propMatch[2]
+      continue
+    }
+
+    const eventMatch = line.match(/^\s{3}(\d{4}-\d{2}-\d{2}):\s+(.+?)(?:\s+#(\S+))?$/)
+    if (eventMatch) {
+      currentPR.events.push({
+        date: eventMatch[1], title: eventMatch[2],
+        tag: eventMatch[3] || '', properties: {}
+      })
+      continue
+    }
+
+    const evPropMatch = line.match(/^\s{5,}([a-z_]+):\s+(.+)$/)
+    if (evPropMatch && currentPR.events.length > 0) {
+      currentPR.events[currentPR.events.length - 1].properties[evPropMatch[1]] = evPropMatch[2]
+    }
+  }
+  if (currentPR) prs.push(currentPR)
+  return prs
+}
+
+function toDate(s) { const [y,m,d] = s.split('-').map(Number); return new Date(y,m-1,d) }
+function diffDays(a, b) { return (toDate(b) - toDate(a)) / 86400000 }
+function formatDays(n) { return n < 1 ? '<1d' : n === 1 ? '1d' : `${Math.round(n)}d` }
+function dayOffset(dateStr, refStart) { return diffDays(refStart, dateStr) }
+
+function escapeHtml(s) {
+  const d = document.createElement('div')
+  d.textContent = s; return d.innerHTML
+}
+
+// ── Render Timeline ────────────────────────────────────────────────
+function renderTimeline(prs) {
+  if (!prs.length) return '<p style="padding:24px;color:var(--text-dim)">No PR data found.</p>'
+
+  let allDates = []
+  prs.forEach(p => {
+    if (p.start) allDates.push(p.start)
+    if (p.end) allDates.push(p.end)
+    p.events.forEach(e => allDates.push(e.date))
+  })
+  allDates.sort()
+  const rangeStart = allDates[0], rangeEnd = allDates[allDates.length - 1]
+  const totalDays = diffDays(rangeStart, rangeEnd) || 1
+
+  const merged = prs.filter(p => p.properties.status === 'merged').length
+  const closed = prs.filter(p => p.properties.status?.startsWith('closed')).length
+  const open = prs.filter(p => p.properties.status === 'open').length
+  const totalEvents = prs.reduce((s,p) => s + p.events.length, 0)
+  const avgFeedback = prs.flatMap(p => p.events).filter(e => e.properties.feedback_time)
+  const avgFb = avgFeedback.length ? formatDays(avgFeedback.reduce((s,e) => s + parseInt(e.properties.feedback_time), 0) / avgFeedback.length) : '—'
+  document.getElementById('stats-row').innerHTML = `
+    <div class="stat"><span class="num">${prs.length}</span><span class="label">PRs</span></div>
+    <div class="stat"><span class="num">${merged}</span><span class="label">Merged</span></div>
+    <div class="stat"><span class="num">${open}</span><span class="label">Open</span></div>
+    <div class="stat"><span class="num">${closed}</span><span class="label">Closed</span></div>
+    <div class="stat"><span class="num">${totalEvents}</span><span class="label">Events</span></div>
+    <div class="stat"><span class="num">${avgFb}</span><span class="label">Avg Feedback Time</span></div>`
+
+  const leftMargin = 200, rightMargin = 60
+  const dayWidth = Math.max(40, (1000 - leftMargin - rightMargin) / totalDays)
+  const totalWidth = leftMargin + totalDays * dayWidth + rightMargin
+
+  const dateLabels = []
+  for (let d = toDate(rangeStart); d <= toDate(rangeEnd); d.setDate(d.getDate()+1))
+    dateLabels.push(d.toISOString().slice(0,10))
+
+  let html = `<div class="tl-container" style="width:${totalWidth}px">`
+
+  // Axis row
+  html += `<div class="tl-axis-row">`
+  html += `<div class="tl-axis-label-cell" style="width:${leftMargin}px">Date</div>`
+  html += `<div class="tl-track"><div class="tl-grid">`
+  dateLabels.forEach((d, i) => { html += `<div class="tl-grid-line" style="left:${i * dayWidth}px"></div>` })
+  html += `</div><div class="tl-axis-labels">`
+  dateLabels.forEach((d, i) => { html += `<div class="tl-axis-label" style="left:${i * dayWidth}px">${d.slice(5)}</div>` })
+  html += `</div></div></div>`
+
+  // PR rows
+  prs.forEach((pr, pi) => {
+    const startOff = pr.start ? dayOffset(pr.start, rangeStart) * dayWidth : 0
+    const endOff = pr.end ? dayOffset(pr.end, rangeStart) * dayWidth : dateLabels.length * dayWidth
+    const barWidth = Math.max(dayWidth, endOff - startOff)
+    const statusDot = pr.properties.status === 'merged' ? '🟢' : pr.properties.status?.startsWith('closed') ? '🔴' : '🟡'
+    html += `<div class="tl-row">`
+    const rawDur = pr.start && pr.end ? Math.round(diffDays(pr.start, pr.end)) : null
+    const durationDays = rawDur != null && rawDur >= 0 ? rawDur : null
+    html += `<div class="tl-row-label" style="width:${leftMargin}px">`
+    html += `<span style="margin-right:6px;flex-shrink:0">${statusDot}</span>`
+    html += `<span style="font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(pr.title)}</span>`
+    if (durationDays != null)
+      html += `<span style="margin-left:auto;flex-shrink:0;font-size:10px;color:var(--text-dim);background:var(--surface2);padding:1px 6px;border-radius:4px;margin-right:4px">${formatDays(durationDays)}</span>`
+    html += `</div>`
+    html += `<div class="tl-track">`
+    html += `<div class="tl-pr-bar" style="left:${startOff}px;width:${barWidth}px"><span class="pr-label">${escapeHtml(pr.title)}</span>`
+    if (pr.properties.author) html += `<span class="pr-meta">by ${escapeHtml(pr.properties.author)}</span>`
+    html += `</div>`
+    pr.events.forEach((ev, ei) => {
+      if (!ev.date) return
+      const evOff = dayOffset(ev.date, rangeStart) * dayWidth
+      const tagClass = (ev.tag || 'created').replace(/[^a-z0-9-]/g,'')
+      html += `<div class="tl-event-circle ${tagClass}" style="left:${evOff}px" data-pr="${pi}" data-event="${ei}"></div>`
+      if (ev.properties.feedback_time)
+        html += `<div class="tl-event-timing" style="left:${evOff}px;color:var(--orange)">+${ev.properties.feedback_time}</div>`
+    })
+    html += `</div></div>`
+  })
+  html += `</div>`
+  return html
+}
+
+// ── Render source view ────────────────────────────────────────────
+function renderSource(src) {
+  const lines = src.split('\n')
+  let html = ''
+  for (const line of lines) {
+    const t = line.trimEnd()
+    if (!t) { html += '\n'; continue }
+    if (t.startsWith('title:') || t.startsWith('timezone:') || t.startsWith('description:')) {
+      const [k, ...v] = t.split(':')
+      html += `<span class="kw">${escapeHtml(k)}</span><span class="dt">:</span>${escapeHtml(v.join(':'))}\n`
+    } else if (t.startsWith('## ')) {
+      html += `<span class="pr-line"><span class="pr">${escapeHtml(t.slice(0,3))}</span><span class="pr">${escapeHtml(t.slice(3))}</span></span>\n`
+    } else if (t.match(/^\d{4}-\d{2}-\d{2}/) && t.match(/#\S+/)) {
+      html += escapeHtml(t.replace(/(#\S+)/g, '<span class="tg">$1</span>')) + '\n'
+    } else if (t.match(/^\d{4}-\d{2}-\d{2}/)) {
+      html += `<span class="dt">${escapeHtml(t.match(/^\d{4}-\d{2}-\d{2}/)[0])}</span>${escapeHtml(t.slice(10))}\n`
+    } else if (t.match(/@\w+/)) {
+      html += escapeHtml(t.replace(/(@\w+)/g, '<span class="at">$1</span>')) + '\n'
+    } else {
+      html += escapeHtml(t) + '\n'
+    }
+  }
+  return html
+}
+
+// ── Tooltip ───────────────────────────────────────────────────────
+const tooltip = document.getElementById('tooltip')
+function showTooltip(e, pr, ev) {
+  const el = e.currentTarget
+  const rect = el.getBoundingClientRect()
+  const tag = ev.tag || 'created'
+  const colors = { created: 'var(--green)', review: 'var(--blue)', 'changes-requested': 'var(--orange)', approved: 'var(--purple)', merged: 'var(--green)', closed: 'var(--red)' }
+  const color = colors[tag] || 'var(--text-dim)'
+  let rows = `<div class="tt-title"><span class="tt-dot" style="background:${color}"></span>${escapeHtml(ev.title)}</div>`
+  rows += `<div class="tt-row"><span>PR</span><span class="tt-val">${escapeHtml(pr.title)}</span></div>`
+  rows += `<div class="tt-row"><span>Date</span><span class="tt-val">${ev.date}</span></div>`
+  if (ev.tag) rows += `<div class="tt-row"><span>Tag</span><span class="tt-val">#${ev.tag}</span></div>`
+  if (ev.properties.reviewer) rows += `<div class="tt-row"><span>Reviewer</span><span class="tt-val">${escapeHtml(ev.properties.reviewer)}</span></div>`
+  if (ev.properties.author) rows += `<div class="tt-row"><span>Author</span><span class="tt-val">${escapeHtml(ev.properties.author)}</span></div>`
+  if (ev.properties.feedback_time) rows += `<div class="tt-row"><span>Feedback time</span><span class="tt-val" style="color:var(--orange)">${ev.properties.feedback_time}</span></div>`
+  if (ev.properties.re_review_time) rows += `<div class="tt-row"><span>Re-review time</span><span class="tt-val" style="color:var(--orange)">${ev.properties.re_review_time}</span></div>`
+  if (ev.properties.merged_by) rows += `<div class="tt-row"><span>Merged by</span><span class="tt-val">${escapeHtml(ev.properties.merged_by)}</span></div>`
+  if (ev.properties.reason) rows += `<div class="tt-row"><span>Reason</span><span class="tt-val">${escapeHtml(ev.properties.reason)}</span></div>`
+  tooltip.innerHTML = rows
+  tooltip.style.left = Math.min(rect.left + rect.width / 2 - 140, window.innerWidth - 300) + 'px'
+  tooltip.style.top = (rect.bottom + 10) + 'px'
+  tooltip.classList.add('show')
+}
+
+// ── Init ──────────────────────────────────────────────────────────
+;(async function init() {
+  let markwhenSource = window.__INLINED_MW
+  let fileName = 'pr-timeline-2026.mw'
+
+  if (!markwhenSource) {
+    const params = new URLSearchParams(window.location.search)
+    fileName = params.get('file') || fileName
+    try {
+      const res = await fetch(fileName)
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      markwhenSource = await res.text()
+    } catch (err) {
+      document.getElementById('timeline-display').innerHTML =
+        `<p style="padding:24px;color:var(--red)">Error loading <code>${escapeHtml(fileName)}</code>: ${escapeHtml(err.message)}</p>`
+      document.getElementById('mw-info').textContent = `.mw · error`
+      return
+    }
+  }
+
+  document.getElementById('source-link').textContent = fileName
+  document.getElementById('source-link').href = fileName
+
+  const prs = parseMW(markwhenSource)
+  document.getElementById('mw-info').textContent = `.mw · ${prs.length} PRs`
+
+  document.getElementById('timeline-display').innerHTML = renderTimeline(prs)
+
+  document.querySelectorAll('.tl-event-circle').forEach(el => {
+    const pi = parseInt(el.dataset.pr), ei = parseInt(el.dataset.event)
+    el.addEventListener('mouseenter', e => showTooltip(e, prs[pi], prs[pi].events[ei]))
+    el.addEventListener('mouseleave', () => tooltip.classList.remove('show'))
+  })
+
+  document.getElementById('mw-source').innerHTML = renderSource(markwhenSource)
+
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'))
+      tab.classList.add('active')
+      document.querySelectorAll('.mw-content').forEach(c => c.classList.add('hidden'))
+      const id = tab.dataset.tab === 'source' ? 'mw-source' : 'timeline-display'
+      document.getElementById(id).classList.remove('hidden')
+    })
+  })
+})()
+</script>
+</body>
+</html>
